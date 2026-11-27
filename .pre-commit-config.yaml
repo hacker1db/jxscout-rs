@@ -1,10 +1,11 @@
 # Optional local hooks: `pipx install pre-commit && pre-commit install`
 repos:
-  - repo: https://github.com/gitguardian/ggshield
-    rev: v1.56.1
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: 39d5bdcf34db54e944facac5cf6e8b03db5e2b99 # v1.10.1
     hooks:
-      - id: ggshield
-        language_version: python3
+      # Scans staged changes with the repo's narrow allowlist config.
+      - id: betterleaks
+        args: ["--config", ".betterleaks.toml"]
         stages: [pre-commit]
   - repo: local
     hooks:

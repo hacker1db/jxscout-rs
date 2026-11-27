@@ -251,9 +251,20 @@ Review history: [`docs/REVIEW_LOG.md`](docs/REVIEW_LOG.md).
 **Learning Rust?** [`CHALLENGES.md`](CHALLENGES.md) has graded exercises built
 on this codebase.
 
-Optional local hooks: `pre-commit install` (runs ggshield and `cargo fmt`).
-CI also runs CodeQL and, when the `GITGUARDIAN_API_KEY` secret is set,
-GitGuardian.
+Optional local hooks: `pre-commit install` (runs Betterleaks and
+`cargo fmt`). CI also runs CodeQL and a
+[Betterleaks](https://github.com/betterleaks/betterleaks) secret scan
+(no API key needed): the full history on `main`, the PR's commits on pull
+requests. To run it locally:
+
+```sh
+brew install betterleaks
+betterleaks git . --config .betterleaks.toml --log-opts="--all" --redact
+```
+
+`.betterleaks.toml` only exempts AWS's documented example key in the test
+fixtures and one userinfo test URL; everything else is scanned with the
+built-in rules.
 
 ## License
 

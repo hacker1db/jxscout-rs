@@ -72,7 +72,7 @@ Scoped to `src/rules`, `src/tui`, `src/js/chunks.rs`.
 | 1 | Med | Post-redirect base used as trusted parent: credential leak / scope bypass | Fixed: children and source-map fetches use the requested URL as parent; credentials dropped when the final origin differs; cross-origin `in-scope` forwarding mode removed entirely (R-61). Regression `redirect_target_is_not_a_trusted_parent` (verified failing on the old code) |
 | 2 | Med | `analyze` printed category unsanitized | Fixed: categories restricted to a safe alphabet at creation (`text::category`), verbs allow-listed, `Clean` Display wrapper added, all CLI prints sanitized; `tests/output_hygiene.rs` fails on any raw finding-field `println!` |
 
-## Milestone 4: CI, CodeQL, GitGuardian, release, Caido plugin, docs (`277a275..7b90fa3`)
+## Milestone 4: CI, CodeQL, secret scanning, release, Caido plugin, docs (`277a275..7b90fa3`)
 
 | # | Sev | Finding | Action |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ Scoped to `src/rules`, `src/tui`, `src/js/chunks.rs`.
 | 3 | Med | Headless mode printed the token | Fixed: prints only the token file path for generated tokens, nothing for explicit ones |
 | 4 | Med | Caido plugin encoded bodies the server would reject | Fixed: 40 MiB pre-check on `Body.length` before copying |
 | 5 | Low | arm64 musl never executed; smoke test too shallow; zigbuild unpinned | Fixed: `smoke-arm64` job on `ubuntu-24.04-arm`, shared `.github/smoke-test.sh` (static check, SQLite, TLS client, analyzer), `cargo-zigbuild@0.24.1` |
-| 6 | Low | GitGuardian ignores too broad | Fixed: only the two files embedding AWS's documented example key. Kept the skip-with-notice behavior when the secret is absent (explicit requirement) |
+| 6 | Low | Secret-scan ignores too broad | Fixed: only the files embedding AWS's documented example key. (The scanner was later replaced by Betterleaks with the same narrow scope; see the last section.) |
 | 7 | Low | cargo-deny unsound scope | Fixed: `unsound = "all"` |
 | 8 | Low | Challenge 3 proof could pass vacuously; challenge 7 signature wording | Fixed both |
 | 9 | Low | README HAR command missing file | Fixed |
@@ -145,3 +145,7 @@ One design replaces the earlier patches: `src/budget.rs` (`Budget` + RAII `Reser
 | 12 | Low | Release: tag/version validation, version smoke | Fixed: `validate` job (tag format, tag == Cargo version), smoke asserts `--version`, new Rosetta `smoke-macos-x86_64` job; formula test already asserts the version. Test `version_matches_package` |
 
 Regression gaps closed: #31 `authenticated_rediscovery_after_login_page`; #27 `findings_json_matches_tui_state` (binary JSON vs `tui::snapshot`); #20 `ingest_urls_from_stdin`, `har_limits_through_the_cli`; #19 `concurrent_file_dir_collisions_stay_consistent` (also fixed a real race: writes now re-resolve when a file/dir flips concurrently); #18 `findings_scroll_keeps_selection_visible`; #16 `default_registry_covers_every_family`; #13 `sourcemap_candidate_order_is_respected`, `unchanged_script_retries_incomplete_discovery`; #9 `debug_logs_explain_out_of_scope_requests` (real `--debug` stderr); #8 `scope_file_merges_with_flags`.
+
+## Secret scanning switched to Betterleaks (user request)
+
+The hosted-key scanner was replaced by [Betterleaks](https://github.com/betterleaks/betterleaks) v1.10.1, which needs no API key. `.github/workflows/secrets.yml` downloads the release binary and verifies it against a pinned SHA-256 and the release's `checksums.txt` (there is no official GitHub Action). It scans the full history on `main` and the PR's commit range on pull requests, fails on findings, and uploads SARIF to code scanning. `.betterleaks.toml` extends the built-in rules with a filter that pins exact path + value pairs only: AWS's documented example key in `src/rules/secrets.rs`, `demo/fixtures/site/static/js/main.js`, and `tests/review.rs`, plus the `generic-credential-uri` match `3333` (a port parsed as a password) in the Caido plugin's userinfo test URL. A local check confirmed that other secrets in an exempted file are still reported. The pre-commit hook is the project's own `betterleaks` hook, pinned to the v1.10.1 commit.

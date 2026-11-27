@@ -5,7 +5,7 @@
 //! 2. "secret-looking" names (`apiKey`, `client_secret`, …) assigned a
 //!    string value, which catches custom formats.
 //!
-//! Test fixtures use obviously fake values (see `.gitguardian.yaml`).
+//! Test fixtures use obviously fake values (see `.betterleaks.toml`).
 
 use std::sync::LazyLock;
 
