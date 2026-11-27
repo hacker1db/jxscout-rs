@@ -149,3 +149,9 @@ Regression gaps closed: #31 `authenticated_rediscovery_after_login_page`; #27 `f
 ## Secret scanning switched to Betterleaks (user request)
 
 The hosted-key scanner was replaced by [Betterleaks](https://github.com/betterleaks/betterleaks) v1.10.1, which needs no API key. `.github/workflows/secrets.yml` downloads the release binary and verifies it against a pinned SHA-256 and the release's `checksums.txt` (there is no official GitHub Action). It scans the full history on `main` and the PR's commit range on pull requests, fails on findings, and uploads SARIF to code scanning. `.betterleaks.toml` extends the built-in rules with a filter that pins exact path + value pairs only: AWS's documented example key in `src/rules/secrets.rs`, `demo/fixtures/site/static/js/main.js`, and `tests/review.rs`, plus the `generic-credential-uri` match `3333` (a port parsed as a password) in the Caido plugin's userinfo test URL. A local check confirmed that other secrets in an exempted file are still reported. The pre-commit hook is the project's own `betterleaks` hook, pinned to the v1.10.1 commit.
+
+## Dependency advisory
+
+| Advisory | Action |
+| --- | --- |
+| RUSTSEC-2026-0592: stack overflow in `Url::origin()` on nested `blob:` URLs (`url` 2.5.8), flagged by cargo-deny in CI | Fixed: `cargo update -p url` to 2.5.9 (with `form_urlencoded` 1.2.3); cargo-deny clean, 144 tests pass |
