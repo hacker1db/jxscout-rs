@@ -1,0 +1,26 @@
+# Betterleaks config (https://github.com/betterleaks/betterleaks, docs/config.md).
+# Loaded explicitly with `--config .betterleaks.toml` in CI and the
+# pre-commit hook. It extends the built-in rules and adds a few narrow
+# exceptions: each one pins an exact path AND an exact value, so nothing
+# else in those files (or anywhere else) is ignored.
+title = "jxscout-rs betterleaks config"
+
+filter = '''
+(
+  attributes["path"] in [
+    "src/rules/secrets.rs",
+    "demo/fixtures/site/static/js/main.js",
+    "tests/review.rs"
+  ]
+  && finding["secret"] == "AKIAIOSFODNN7EXAMPLE"
+)
+||
+(
+  attributes["path"] == "integrations/caido/packages/backend/src/payload.test.ts"
+  && finding["rule_id"] == "generic-credential-uri"
+  && finding["secret"] == "3333"
+)
+'''
+
+[extend]
+useDefault = true
